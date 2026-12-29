@@ -22,5 +22,5 @@ async def sample_endpoint():
 async def global_exception_handler(request, exc:Exception):
     return JSONResponse(
         status_code=400,
-        content={"error_message": exc}
+        content={"error_message": str(exc)}
     )

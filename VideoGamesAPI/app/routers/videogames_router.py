@@ -18,7 +18,7 @@ games_db = [
     VideoGame(id=5, title="Battlefield", developer="DICE")
 ]
 
-# 2 routes - one to get all games and one to insert a new game
+# 3 routes - one to get all games, one to insert a new game, one to delete by id
 
 @router.get("/") # GET requests to /videogames will get routed here
 async def get_all_games():
@@ -41,3 +41,12 @@ async def insert_game(game:VideoGame):
     games_db.append(game)
 
     return {"game": game}
+
+# Note the {path variable}, which we'll pass in with each unique request
+@router.delete("/{game_id}") # DELETE requests to /videogames/{game_id} will get routed here
+async def delete_game(game_id: int):
+    for existing_game in games_db:
+        if existing_game.id == game_id:
+            games_db.remove(existing_game)
+            return {"message": f"Game with ID {game_id} ({existing_game.title}) has been deleted."}
+    raise ValueError(f"No game found with ID {game_id}.")

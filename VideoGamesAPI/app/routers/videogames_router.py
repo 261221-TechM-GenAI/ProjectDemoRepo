@@ -29,7 +29,14 @@ async def insert_game(game:VideoGame):
 
     # Note that Pydantic will automatically validate the data against the constraints in the Model
 
-    # TODO: some kind of non-pydantic validation (uniqueness?)
+    """ Non-pydantic validation (assure unique IDs)
+     I don't wanna loop through the entire DB (what if there are 20000000000 records?)
+
+    I'm doing it anyway! I'll look into some alternative ways (hashing?)
+    """
+    for existing_game in games_db:
+        if existing_game.id == game.id:
+            raise ValueError(f"A game with ID {game.id} already exists.")
 
     games_db.append(game)
 

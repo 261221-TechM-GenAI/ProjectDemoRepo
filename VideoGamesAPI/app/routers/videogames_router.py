@@ -1,7 +1,8 @@
 from fastapi import APIRouter
-from pydantic import SecretStr
+from pydantic import SecretStr, BaseModel
 
 from app.models.videogame import VideoGame
+from app.services.langchain_service import get_chain
 
 # Every Router gets set up like this:
 router = APIRouter(
@@ -50,3 +51,20 @@ async def delete_game(game_id: int):
             games_db.remove(existing_game)
             return {"message": f"Game with ID {game_id} ({existing_game.title}) has been deleted."}
     raise ValueError(f"No game found with ID {game_id}.")
+
+# =============================================================================
+
+# Let's make some endpoints with LLM access
+
+# First, we need to import the chain we made in the service file
+chain = get_chain()
+
+# We'll also make a Pydantic model to model LLM chats
+class ChatInputModel(BaseModel):
+    input: str
+
+# Basic chat endpoint - requests to /videogames/chat get routed here
+@router.post("/chat")
+async def general_chat(chat:ChatInputModel):
+    # One liner that invokes the chain using the user's input
+    return chain.invoke({"input": chat.input})

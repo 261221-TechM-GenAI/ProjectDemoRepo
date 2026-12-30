@@ -31,4 +31,4 @@ def get_chain():
 
     # This syntax is called LCEL (LangChain Expression Language) - it lets us make a chain by piping components together
         # (In this case we're piping the prompt into the LLM)
-    return prompt | llm 
+    return prompt | llm

@@ -17,3 +17,5 @@ class VideoGame(BaseModel):
     developer: Annotated[str, Field(min_length=1)]
     # This field is A SECRET! We don't want it to be returned as raw text
     secret_code: Annotated[SecretStr, Field()] = None # None makes this field optional!
+    genre:str
+    art_style:str

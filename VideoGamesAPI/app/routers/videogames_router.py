@@ -12,11 +12,11 @@ router = APIRouter(
 
 # Dummy data -------
 games_db = [
-    VideoGame(id=1, title="Pokemon Emerald", developer="Game Freak", secret_code=SecretStr("1234")),
-    VideoGame(id=2, title="Quake 3", developer="id Software", secret_code=SecretStr("1234")),
-    VideoGame(id=3, title="Destiny 2", developer="Bungie", secret_code=SecretStr("1234")),
-    VideoGame(id=4, title="Sekiro", developer="FromSoftware"),
-    VideoGame(id=5, title="Battlefield", developer="DICE")
+    VideoGame(id=1, title="Pokemon Emerald", developer="Game Freak", secret_code=SecretStr("1234"), genre="rpg", art_style="pixel"),
+    VideoGame(id=2, title="Quake 3", developer="id Software", secret_code=SecretStr("1234"), genre="fps", art_style="3d"),
+    VideoGame(id=3, title="Destiny 2", developer="Bungie", secret_code=SecretStr("1234"), genre="fps", art_style="3d"),
+    VideoGame(id=4, title="Sekiro", developer="FromSoftware", genre="action", art_style="3d"),
+    VideoGame(id=5, title="Battlefield", developer="DICE", genre="fps", art_style="3d")
 ]
 
 # 3 routes - one to get all games, one to insert a new game, one to delete by id
@@ -68,3 +68,19 @@ class ChatInputModel(BaseModel):
 async def general_chat(chat:ChatInputModel):
     # One liner that invokes the chain using the user's input
     return chain.invoke({"input": chat.input})
+
+# RAG endpoint - we'll pass the chain some data that the LLM must use
+# This endpoint is the same basic langchain chain, but it has the dummy DB data passed in
+@router.post("/chat/rag")
+async def rag_chat(chat:ChatInputModel):
+
+    # When we invoke, we can add some extra prompt context to the chain
+
+    return chain.invoke({
+        "input": f"""
+        Given this data on video games: {games_db}, answer the user's question: {chat.input} 
+        Pull from the provided data FIRST, but feel free to mention other games if prompted. 
+        If asked for suggestions, don't suggest game that are already in the database.
+        If the answer isn't in the data, say "I don't know."
+        """
+    })

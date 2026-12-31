@@ -90,7 +90,7 @@ async def rag_chat(chat:ChatInputModel):
 async def summarize_chat():
 
     # Load in the .txt using LangChain's TextLoader
-    loader = TextLoader("app/starwars_rambling.txt")
+    loader = TextLoader("app/starwars_rambling.txt", encoding="utf-8")
 
     # Extract the text into a LangChain Document object (lets us do cool stuff)
     document = loader.load()
@@ -103,5 +103,7 @@ async def summarize_chat():
 
         Hey Grandpa, summarize what my 8 year old son said to me:
         Here's what he said: {text}"""
+
+        ##sdfdsfsdfds
 
     })

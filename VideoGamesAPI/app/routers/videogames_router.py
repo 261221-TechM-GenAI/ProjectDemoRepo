@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from langchain_community.document_loaders import TextLoader
 from pydantic import SecretStr, BaseModel
 
 from app.models.videogame import VideoGame
@@ -83,4 +84,24 @@ async def rag_chat(chat:ChatInputModel):
         If asked for suggestions, don't suggest game that are already in the database.
         If the answer isn't in the data, say "I don't know."
         """
+    })
+
+@router.post("/chat/summarize")
+async def summarize_chat():
+
+    # Load in the .txt using LangChain's TextLoader
+    loader = TextLoader("app/starwars_rambling.txt")
+
+    # Extract the text into a LangChain Document object (lets us do cool stuff)
+    document = loader.load()
+
+    # Extract the first (and only) value into a variable
+    text = document[0].page_content
+
+    return chain.invoke({
+        "input": f"""
+
+        Hey Grandpa, summarize what my 8 year old son said to me:
+        Here's what he said: {text}"""
+
     })
